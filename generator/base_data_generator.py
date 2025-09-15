@@ -3,22 +3,24 @@ import random
 import uuid
 from datetime import datetime, timedelta
 
-KEY_CANDIDATE = 'candidate'
-KEY_MIN = 'min'
-KEY_MAX = 'max'
-KEY_SIZE = 'size'
-KEY_TYPE = 'type'
-KEY_PREFIX = 'prefix'
-KEY_UNIQUE = 'unique'
-KEY_VALUE = 'value'
+KEY_CANDIDATE = "candidate"
+KEY_MIN = "min"
+KEY_MAX = "max"
+KEY_SIZE = "size"
+KEY_TYPE = "type"
+KEY_PREFIX = "prefix"
+KEY_UNIQUE = "unique"
+KEY_VALUE = "value"
 
 DEFAULT_MIN_INT = 1
 DEFAULT_MAX_INT = 1 << 31
 
 
 def random_int(config: dict):
-    return random.randint(config[KEY_MIN] if KEY_MIN in config else DEFAULT_MIN_INT,
-                          config[KEY_MAX] if KEY_MAX in config else DEFAULT_MAX_INT)
+    return random.randint(
+        config[KEY_MIN] if KEY_MIN in config else DEFAULT_MIN_INT,
+        config[KEY_MAX] if KEY_MAX in config else DEFAULT_MAX_INT,
+    )
 
 
 def generate_base_data(config: dict):
@@ -42,10 +44,7 @@ def generate_base_data(config: dict):
             res = []
             us = set()
             while len(res) < size:
-                g = generate_base_data({
-                    **config,
-                    'type': cfg[1]
-                })
+                g = generate_base_data({**config, "type": cfg[1]})
                 if unique and g in us:
                     continue
                 us.add(g)
@@ -69,7 +68,9 @@ def generate_base_data(config: dict):
     elif tp is float:
         res = random_int(config) + 1e-5 * random.randint(1, 1000000)
     elif tp is datetime:
-        start = config[KEY_MIN] if KEY_MIN in config else datetime.now() - timedelta(days=3)
+        start = (
+            config[KEY_MIN] if KEY_MIN in config else datetime.now() - timedelta(days=3)
+        )
         end = config[KEY_MAX] if KEY_MAX in config else datetime.now()
         res = random.randint(int(start.timestamp() * 1000), int(end.timestamp() * 1000))
 
@@ -78,43 +79,24 @@ def generate_base_data(config: dict):
     return res
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     c = [
+        {"type": int, "max": 100, "prefix": "ii"},
+        {"type": str},
+        {"type": (list, int), "min": 1, "max": 1000, "size": 10},
+        {"type": (list, int), "min": 1, "max": 150, "size": 10, "unique": True},
         {
-            'type': int,
-            'max': 100,
-            'prefix': 'ii'
+            "type": (list, str),
+            "candidate": ["a", "b", "c", "d"],
+            "size": 10,
+            "prefix": "ii",
         },
+        {"type": datetime},
         {
-            'type': str
+            "type": datetime,
+            "min": datetime.now() - timedelta(days=10),
+            "max": datetime.now() - timedelta(days=5),
         },
-        {
-            'type': (list, int),
-            'min': 1,
-            'max': 1000,
-            'size': 10
-        },
-        {
-            'type': (list, int),
-            'min': 1,
-            'max': 150,
-            'size': 10,
-            'unique': True
-        },
-        {
-            'type': (list, str),
-            'candidate': ['a', 'b', 'c', 'd'],
-            'size': 10,
-            'prefix': 'ii'
-        },
-        {
-            'type': datetime
-        },
-        {
-            'type': datetime,
-            'min': datetime.now() - timedelta(days=10),
-            'max': datetime.now() - timedelta(days=5)
-        }
     ]
     for cf in c:
         data = generate_base_data(cf)
